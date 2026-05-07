@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Verify OTP — Election App</title>
+  <%- include('partials/head') %>
+</head>
+<body>
+<div class="page">
+  <div class="card">
+    <div class="logo"><span></span> Election App</div>
+
+    <h1>Check your inbox</h1>
+    <p class="subtitle">We sent a 6-digit code to your email.</p>
+
+    <% if (error) { %>
+      <div class="alert alert-error">⚠ <%= error %></div>
+    <% } %>
+    <% if (success) { %>
+      <div class="alert alert-success">✓ <%= success %></div>
+    <% } %>
+
+    <p class="hint">Code sent to <strong><%= email %></strong></p>
+
+    <form action="/verify-otp" method="POST" id="otpForm">
+      <input type="hidden" name="email" value="<%= email %>" />
+      <input type="hidden" name="purpose" value="<%= purpose %>" />
+
+      <div class="otp-inputs">
+        <input type="text" maxlength="1" class="otp-digit" inputmode="numeric" pattern="[0-9]" autofocus />
+        <input type="text" maxlength="1" class="otp-digit" inputmode="numeric" pattern="[0-9]" />
+        <input type="text" maxlength="1" class="otp-digit" inputmode="numeric" pattern="[0-9]" />
+        <input type="text" maxlength="1" class="otp-digit" inputmode="numeric" pattern="[0-9]" />
+        <input type="text" maxlength="1" class="otp-digit" inputmode="numeric" pattern="[0-9]" />
+        <input type="text" maxlength="1" class="otp-digit" inputmode="numeric" pattern="[0-9]" />
+      </div>
+      <input type="hidden" name="otp" id="otpValue" />
+
+      <button type="submit" class="btn btn-primary">Verify Code →</button>
+    </form>
+
+    <div class="divider">or</div>
+
+    <form action="/resend-otp" method="POST">
+      <input type="hidden" name="email" value="<%= email %>" />
+      <input type="hidden" name="purpose" value="<%= purpose %>" />
+      <button type="submit" class="btn btn-ghost">Resend OTP</button>
+    </form>
+
+    <div class="link-row">
+      Wrong email? <a href="/signup">Go back</a>
+    </div>
+  </div>
+</div>
+
+<script>
+  const digits = document.querySelectorAll('.otp-digit');
+  const otpValue = document.getElementById('otpValue');
+
+  digits.forEach((input, i) => {
+    input.addEventListener('input', () => {
+      input.value = input.value.replace(/\D/g, '');
+      if (input.value && i < digits.length - 1) digits[i + 1].focus();
+      otpValue.value = [...digits].map(d => d.value).join('');
+    });
+
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Backspace' && !input.value && i > 0) digits[i - 1].focus();
+    });
+
+    input.addEventListener('paste', (e) => {
+      const pasted = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 6);
+      pasted.split('').forEach((ch, j) => { if (digits[j]) digits[j].value = ch; });
+      otpValue.value = pasted;
+      if (digits[pasted.length - 1]) digits[pasted.length - 1].focus();
+      e.preventDefault();
+    });
+  });
+
+  document.getElementById('otpForm').addEventListener('submit', () => {
+    otpValue.value = [...digits].map(d => d.value).join('');
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Sign Up — Election App</title>
+  <%- include('partials/head') %>
+</head>
+<body>
+<div class="page">
+  <div class="card">
+    <div class="logo"><span></span> Election App</div>
+
+    <h1>Create account</h1>
+    <p class="subtitle">Enter your details — we'll send an OTP to verify.</p>
+
+    <% if (error) { %>
+      <div class="alert alert-error">⚠ <%= error %></div>
+    <% } %>
+
+    <form action="/signup" method="POST">
+      <div class="form-group">
+        <label for="name">Full Name</label>
+        <input type="text" id="name" name="name" placeholder="John Doe" value="<%= locals.name || '' %>" required />
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <input type="email" id="email" name="email" placeholder="you@example.com" value="<%= locals.email || '' %>" required />
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" placeholder="Min. 6 characters" required minlength="6" />
+      </div>
+
+      <button type="submit" class="btn btn-primary">Create Account →</button>
+    </form>
+
+    <div class="link-row">
+      Already have an account? <a href="/signin">Sign in</a>
+    </div>
+  </div>
+</div>
+</body>
+</html>
